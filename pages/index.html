@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YUNIX CO API Explorer</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #10131b;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #191f2d;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 2px solid #3978ff;
+}
+
+header h1 {
+    margin: 0;
+    color: #65a0ff;
+}
+
+main {
+    max-width: 700px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.panel {
+    background: #1b2230;
+    padding: 18px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+input, select {
+    background: #30394b;
+    color: white;
+}
+
+button {
+    background: #3978ff;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    background: #2056c7;
+}
+
+pre {
+    background: #090d14;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 100px;
+}
+
+footer {
+    text-align: center;
+    color: #8995a8;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>YUNIX CO</h1>
+    <p>API EXPLORER</p>
+</header>
+
+<main>
+
+<section class="panel">
+    <h2>GitHub API</h2>
+
+    <select id="githubAction">
+        <option value="user">Kullanıcı ara</option>
+        <option value="repo">Depo bilgisi</option>
+        <option value="search">Depo ara</option>
+    </select>
+
+    <input id="githubQuery"
+           placeholder="Kullanıcı veya sahip/depo adı">
+
+    <button onclick="githubRequest()">GitHub API çalıştır</button>
+</section>
+
+<section class="panel">
+    <h2>Kick API</h2>
+
+    <input id="kickToken" type="password"
+           placeholder="Kick OAuth Token">
+
+    <select id="kickAction">
+        <option value="user">Kullanıcı</option>
+        <option value="channel">Kanal</option>
+        <option value="livestreams">Canlı yayınlar</option>
+    </select>
+
+    <input id="kickQuery" placeholder="Broadcaster User ID">
+
+    <button onclick="kickRequest()">Kick API çalıştır</button>
+</section>
+
+<section class="panel">
+    <h2>API Yanıtı</h2>
+    <pre id="output">Henüz bir API isteği yapılmadı.</pre>
+</section>
+
+</main>
+
+<footer>
+    YUNIX CO API Explorer
+</footer>
+
+<script>
+const output = document.getElementById("output");
+
+async function sendRequest(url, data) {
+    output.textContent = "İstek gönderiliyor Lütfen bekleyiniz...";
+
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        output.textContent =
+            JSON.stringify(result, null, 2);
+
+    } catch (error) {
+        output.textContent = "Bağlantı hatası: " + error.message;
+    }
+}
+
+function githubRequest() {
+    sendRequest("/api/github", {
+        action: document.getElementById("githubAction").value,
+        query: document.getElementById("githubQuery").value
+    });
+}
+
+function kickRequest() {
+    sendRequest("/api/kick", {
+        action: document.getElementById("kickAction").value,
+        query: document.getElementById("kickQuery").value,
+        token: document.getElementById("kickToken").value
+    });
+}
+</script>
+
+</body>
+</html>
